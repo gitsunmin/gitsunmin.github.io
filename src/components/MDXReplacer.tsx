@@ -191,7 +191,8 @@ export const MDXReplacer = ({ components = {}, eagerImages = false }: Props): MD
     },
     a: (props) =>
       match(props.href)
-        .with(P.string.startsWith('/'), (href) => (
+        // 사이트 안 경로와 같은 페이지 안의 해시 링크는 같은 탭에서 연다.
+        .with(P.union(P.string.startsWith('/'), P.string.startsWith('#')), (href) => (
           <a {...props} href={href} className="text-blue-500 dark:text-blue-400 hover:underline" />
         ))
         .otherwise(() => (

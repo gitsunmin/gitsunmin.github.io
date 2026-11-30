@@ -98,7 +98,6 @@ kNumber(3.14, {
 - **에러 처리 체계 설계** — 예외 대신 에러 코드 반환 + 커스텀 `onError` 핸들러
 - **ESM·CJS 이중 빌드** — `tsc-alias` 적용으로 경로 별칭 정상 해석, `exports` 필드로 모듈 호환성 확보
 - **테스트 인프라 구성** — Jest → Vitest 마이그레이션, 커버리지 리포트 (`@vitest/coverage-v8`)
-- **CI 파이프라인 구성** — GitHub Actions로 push·PR 시 타입 체크 및 전체 테스트 자동 실행
 - **국립국어원 표준 준수** — `일` 생략 규칙(십·백·천 앞 계수 1 생략) 구현 및 테스트 보강
 
 ## 기술 스택
@@ -110,7 +109,6 @@ kNumber(3.14, {
 | 테스트 | Vitest, @vitest/coverage-v8 |
 | 패키지 매니저 | Bun |
 | 코드 품질 | Husky (pre-commit 훅) |
-| CI | GitHub Actions |
 | 배포 | npm (`@gitsunmin/k-number`) |
 
 ### 기술 선택 이유
@@ -122,8 +120,8 @@ kNumber(3.14, {
 
 ## 성과 & 수치
 
-- 2024년 1월 초기 릴리스(`0.0.1`) → 2026년 6월 v1.0.0 출시, 총 17개 릴리스
-- BigInt 지원·`mixed` 포맷·onError 핸들러·CI 파이프라인을 단계적으로 추가
+- 2024년 1월 초기 릴리스(`0.0.1`) → 2026년 6월 v1.0.0 출시, 총 19개 릴리스
+- BigInt 지원·`mixed` 포맷·onError 핸들러를 단계적으로 추가
 - ESM·CJS 이중 패키지 최적화로 npm 배포 크기 7.3kB → 5.3kB 감소
 - BigInt 전용 테스트 28건, `일` 생략 규칙 테스트 16건 포함 전체 테스트 커버리지 확보
 

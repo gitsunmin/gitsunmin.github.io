@@ -1347,7 +1347,9 @@ html[data-deck-present] [data-deck] .deck-prose :is(pre, .deck-table-wrap) {
   [data-deck] .deck-prose span[data-work-case-label] { font-size: 8pt !important; }
   [data-deck] .deck-prose ol[data-case-steps] > li { font-size: 8pt !important; }
   .deck-note { font-size: 8pt !important; }
-  .deck-case-map a { font-size: 9pt !important; padding: 0 !important; }
+  /* 화면의 hover 배경용 음수 여백(margin: 0 -0.5rem)을 padding과 함께 걷어 내야 한다.
+     padding만 0으로 두면 "문제 1" 라벨이 종이 왼쪽 밖으로 0.5rem 밀려나 잘린다. */
+  .deck-case-map a { font-size: 9pt !important; padding: 0 !important; margin: 0 !important; }
   .deck-caveat { font-size: 10pt !important; }
   .deck-release-headline { font-size: 11pt !important; }
   .deck-release-note { font-size: 9pt !important; }

@@ -7,6 +7,23 @@ import { rehypeHeadingIds, unified } from '@astrojs/markdown-remark';
 import { rehypeWorkSections } from './src/lib/rehype-work-sections.mjs';
 import { rehypeTrailingSlash } from './src/lib/rehype-trailing-slash.mjs';
 
+/**
+ * 개발 서버에서만 여는 페이지. src/pages 밖에 두고 `astro dev`일 때만 라우트를 주입하므로
+ * `astro build` 결과물에는 페이지가 아예 생성되지 않는다.
+ */
+const devOnlyPages = () => ({
+  name: 'dev-only-pages',
+  hooks: {
+    'astro:config:setup': ({ command, injectRoute }) => {
+      if (command !== 'dev') return;
+      // 경력기술서 (원티드 레이아웃, PDF 인쇄용)
+      injectRoute({ pattern: '/resume/career', entrypoint: './src/dev-only/career/career.astro' });
+      // 범용 이력서
+      injectRoute({ pattern: '/resume/general', entrypoint: './src/dev-only/resume/general.astro' });
+    },
+  },
+});
+
 // https://astro.build/config
 export default defineConfig({
   site: 'https://gitsunmin.github.io',
@@ -27,6 +44,7 @@ export default defineConfig({
     mdx(),
     // 이력서 등 비공개 페이지는 sitemap에서 제외해 검색엔진에 노출되지 않도록 함
     sitemap({ filter: (page) => !page.includes('/resume') }),
+    devOnlyPages(),
   ],
   vite: {
     plugins: [tailwindcss()],

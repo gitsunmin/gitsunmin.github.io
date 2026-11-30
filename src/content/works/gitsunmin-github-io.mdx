@@ -14,7 +14,7 @@ briefs:
 
 이력서·포트폴리오 사이트가 필요했지만, 단순히 정보를 나열하는 정적 페이지는 만들고 싶지 않았습니다. 실제로 써보고 싶은 기술을 직접 실험하고, 그 결과물 자체가 포트폴리오가 되는 공간을 목표로 2023년부터 운영하고 있습니다.
 
-Astro를 중심으로 블로그·TIL·Works·Careers 등 다양한 콘텐츠를 운영하면서, View Transitions API·Three.js·IPhoneFolder 컴포넌트 같은 실험적 UI를 지속적으로 추가해왔습니다. 새로운 브라우저 API나 라이브러리가 등장하면 이 사이트에서 가장 먼저 써보는 것이 운영 방침입니다.
+Astro를 중심으로 블로그·TIL·Works·Careers 등 다양한 콘텐츠를 운영하면서, View Transitions API·IPhoneFolder 컴포넌트·work 상세의 발표 덱 같은 실험적 UI를 지속적으로 추가해왔습니다. 새로운 브라우저 API나 라이브러리가 등장하면 이 사이트에서 가장 먼저 써보는 것이 운영 방침입니다.
 
 ## 사이트 구조
 
@@ -22,15 +22,16 @@ Astro를 중심으로 블로그·TIL·Works·Careers 등 다양한 콘텐츠를 
 gitsunmin.github.io
 ├── 블로그          — MDX 포스팅, 코드 하이라이팅, 목차(TOC), 뷰 전환
 ├── TIL             — git submodule로 관리되는 Today I Learned
-├── Works           — 프로젝트 포트폴리오 (기술 스택 필터링)
+├── Works           — 프로젝트 포트폴리오 (검색, 발표 덱 보기)
 ├── Careers         — 경력 카드 (기술 스택 필터링)
 ├── Settings        — 다크모드 / 폰트 크기 접근성 설정
 └── 실험실
     ├── Frame Studio — 이미지 프레임 편집 도구
     ├── Rec Room     — 음성 녹음 + 오디오 웨이브폼 시각화
-    ├── Loom         — 링크 컬렉션 큐레이션
+    ├── Loom         — 배경·글자색 대비 실험 도구
     ├── QR Code      — QR 코드 생성기
-    └── Interview    — AI 면접 질문 생성 도구
+    ├── Interview    — 면접 질문 모음 (GitHub 이슈로 질문 추가)
+    └── Interview Bot — 브라우저 내장 AI가 답변을 평가하는 모의 면접
 ```
 
 ## 주요 기능
@@ -39,7 +40,7 @@ gitsunmin.github.io
 전체 페이지를 SPA로 만들지 않고, 인터랙션이 필요한 컴포넌트에만 React를 `client:load` 또는 `client:visible`로 하이드레이션합니다. 정적 콘텐츠는 빌드 타임에 HTML로 생성되어 JS 번들 크기를 최소화합니다.
 
 ### View Transitions API
-Astro의 `<ViewTransitions />` 컴포넌트와 브라우저 네이티브 View Transitions API를 조합해 SPA 없이 페이지 전환 애니메이션을 구현했습니다. 블로그 썸네일 이미지는 `view-transition-name`을 동적으로 부여해 목록→상세 전환 시 공유 요소 애니메이션이 작동합니다.
+Astro의 `<ClientRouter />` 컴포넌트와 브라우저 네이티브 View Transitions API를 조합해 SPA 없이 페이지 전환 애니메이션을 구현했습니다. 블로그 썸네일 이미지는 `view-transition-name`을 동적으로 부여해 목록→상세 전환 시 공유 요소 애니메이션이 작동합니다.
 
 ### IPhoneFolder 컴포넌트
 iOS의 앱 폴더 열기·닫기 제스처를 웹에서 재현한 실험적 컴포넌트입니다. 배경 블러 효과(`backdrop-filter`)의 트랜지션과 폴더 아이콘 그리드를 CSS로 구현했으며, 메인 페이지 네비게이션에 활용되고 있습니다.
@@ -55,14 +56,15 @@ Careers 페이지에서 기술 스택 태그를 클릭해 경력을 필터링하
 `bun run build` 시 `.scripts/optimize-blog-images.ts` 스크립트가 실행되어 블로그 에셋을 Sharp로 WebP 변환·압축합니다. 빌드 파이프라인에 자동화되어 있어 별도 작업 없이 이미지 최적화가 적용됩니다.
 
 ### TIL (Today I Learned)
-별도 git submodule(`src/content/til`)로 TIL 콘텐츠를 관리합니다. Astro의 Content Collections로 마크다운 파일을 로드하고 동적 라우팅(`[...slug].astro`)으로 각 항목 페이지를 생성합니다.
+별도 git submodule(`modules/til`)로 TIL 콘텐츠를 관리합니다. Astro의 Content Collections로 마크다운 파일을 로드하고 동적 라우팅(`[...slug].astro`)으로 각 항목 페이지를 생성합니다.
 
 ### 실험실 페이지들
 | 페이지 | 설명 |
 |--------|------|
 | Frame Studio | Canvas 기반 이미지 프레임 편집 도구 |
 | Rec Room | 브라우저 MediaRecorder API + 오디오 웨이브폼 시각화 |
-| Interview | GitHub Issues 템플릿 연동 AI 면접 질문 도구 |
+| Interview | 면접 질문 모음. GitHub Issues 템플릿으로 질문을 추가받음 |
+| Interview Bot | Chrome 내장 AI(Prompt API)가 답변마다 피드백하고 종합 평가하는 모의 면접 |
 | QR Code | `qrcode` 라이브러리 기반 QR 생성기 |
 | Loom | 배경색·글자색 대비를 동적으로 변경하는 색상 대비 실험 도구 |
 
@@ -72,18 +74,17 @@ Careers 페이지에서 기술 스택 태그를 클릭해 경력을 필터링하
 - **Astro Islands 아키텍처** — 정적 HTML 최대화, React는 필요한 섬에만 하이드레이션
 - **커스텀 컴포넌트 구현** — IPhoneFolder, TechFilterBar, CareerCard, CompareBlock, MDXReplacer 등 직접 구현
 - **빌드 자동화** — Sharp 기반 WebP 최적화 스크립트, Husky pre-commit 훅, Biome 포맷팅, Vitest 테스트
-- **GitHub Pages CI/CD** — `gh-pages` 패키지로 `dist/` 정적 빌드를 자동 배포
+- **GitHub Pages 배포** — 로컬에서 빌드한 `dist/`를 `gh-pages` 패키지로 배포하는 스크립트(`bun run bd`)
 
 ## 기술 스택
 
 
 | 레이어 | 기술 |
 |--------|------|
-| 프레임워크 | Astro 6, React 19 |
+| 프레임워크 | Astro 7, React 19 |
 | 언어 | TypeScript 6 |
 | 스타일 | Tailwind CSS 4 |
 | 콘텐츠 | MDX (Content Collections) |
-| 3D / 인터랙션 | Three.js, @react-three/fiber, @react-three/drei |
 | 애니메이션 | View Transitions API, CSS Transitions |
 | 이미지 최적화 | Sharp (빌드 타임 WebP 변환) |
 | 테스트 | Vitest, @testing-library/react |

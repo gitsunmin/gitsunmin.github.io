@@ -1,0 +1,362 @@
+---
+/**
+ * 경력기술서 — 원티드 이력서 레이아웃을 따른 인쇄(PDF) 전용 페이지.
+ *
+ * `astro dev`에서만 /resume/career/ 로 주입된다. 운영 빌드에는 이 페이지가 생성되지 않는다.
+ * 연락처는 같은 폴더의 contact.local.json(gitignore)에서 읽는다. 파일이 없으면 자리 표시만 한다.
+ *   { "email": "you@example.com" }  — 전화번호는 싣지 않는다.
+ */
+import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
+import {
+  AI_EXPERIENCE_MAX_LENGTH,
+  aiExperience,
+  certificates,
+  companies,
+  education,
+  links,
+  personal,
+  profile,
+  sideWorks,
+  skills,
+  strengths,
+  type CareerProject,
+} from './data';
+
+type Contact = { email?: string };
+const localContact = Object.values(
+  import.meta.glob<{ default: Contact }>('./contact.local.json', { eager: true }),
+)[0]?.default;
+const contact: Contact = localContact ?? {};
+
+const totalCareer = '6년 6개월';
+
+const overLongAi = aiExperience.filter((a) => a.length > AI_EXPERIENCE_MAX_LENGTH);
+---
+
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{profile.name} 경력기술서</title>
+  </head>
+  <body>
+    <div class="toolbar" data-print-hide>
+      <button type="button" onclick="window.print()">PDF로 저장 (인쇄)</button>
+      <span>인쇄 대상 “PDF로 저장” · 용지 A4 · 여백 기본값 · “배경 그래픽” 켜기</span>
+      {!localContact && <span class="warn">contact.local.json이 없어 연락처가 비어 있습니다.</span>}
+      {overLongAi.map((a) => (
+        <span class="warn">AI 활용 경험 {AI_EXPERIENCE_MAX_LENGTH}자 초과({a.length}자): {a}</span>
+      ))}
+    </div>
+
+    <main class="paper">
+      <header class="head">
+        <h1>{profile.name}</h1>
+        <p class="contact">
+          {contact.email && <span>@ {contact.email}</span>}
+          {!localContact && <span class="placeholder">연락처</span>}
+        </p>
+        <p class="headline">{profile.headline}</p>
+        {profile.intro.map((p) => <p class="intro">{p}</p>)}
+      </header>
+
+      <section class="strengths">
+        {strengths.map((s) => (
+          <div class="strength">
+            <p class="strength-title">{s.title}</p>
+            <p class="strength-body">{s.body}</p>
+          </div>
+        ))}
+      </section>
+
+      <section class="section">
+        <h2>경력 <small>{totalCareer}</small></h2>
+        {companies.map((c) => (
+          <div class="company">
+            <div class="icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M14 9h5a1 1 0 0 1 1 1v11M3 21h18M8 8h2M8 12h2M8 16h2M17 13h0M17 17h0" /></svg>
+            </div>
+            <div class="company-body">
+              <p class="company-name">{c.name}</p>
+              <p class="meta">
+                <span>{c.range}</span><i></i><span>{c.employment}</span><i></i><span>{c.position}</span>
+              </p>
+              {c.summary && <p class="company-summary">{c.summary}</p>}
+              {c.projects.map((p: CareerProject) => (
+                <article class="project">
+                  <p class="project-name">
+                    {p.link ? <a href={p.link.url}>{p.name}</a> : p.name}
+                  </p>
+                  <p class="meta"><span>{p.range}</span><i></i><span>{p.role}</span></p>
+                  <p class="overview">{p.overview}</p>
+                  {p.caveat && <p class="caveat">※ {p.caveat}</p>}
+                  {p.cases.length > 0 && (
+                    <ol class="cases">
+                      {p.cases.map((k) => (
+                        <li class="case">
+                          <p class="case-title">
+                            {k.link ? <a href={k.link}>{k.title}</a> : k.title}
+                          </p>
+                          <dl>
+                            <dt>문제</dt><dd>{k.problem}</dd>
+                            <dt>해결</dt><dd>{k.action}</dd>
+                            <dt>결과</dt><dd>{k.result}</dd>
+                          </dl>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                  {p.others && p.others.length > 0 && (
+                    <ul class="others">
+                      {p.others.map((o) => <li>{o}</li>)}
+                    </ul>
+                  )}
+                  <p class="techs">관련기술: {p.techs}</p>
+                  {p.link && <p class="techs">Link: <a href={p.link.url}>{p.link.url}</a></p>}
+                </article>
+              ))}
+            </div>
+          </div>
+        ))}
+      </section>
+
+      <section class="section">
+        <h2>개인 프로젝트 <small>퇴사 후 · 2026.01 -</small></h2>
+        {personal.map((p) => (
+          <div class="company">
+            <div class="icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="7" y="2.5" width="10" height="19" rx="2" /><path d="M11 18.5h2" /></svg>
+            </div>
+            <div class="company-body">
+              <article class="project project--first">
+                <p class="project-name">{p.link ? <a href={p.link.url}>{p.name}</a> : p.name}</p>
+                <p class="meta"><span>{p.range}</span><i></i><span>{p.role}</span></p>
+                <p class="overview">{p.overview}</p>
+                <ol class="cases">
+                  {p.cases.map((k) => (
+                    <li class="case">
+                      <p class="case-title">{k.link ? <a href={k.link}>{k.title}</a> : k.title}</p>
+                      <dl>
+                        <dt>문제</dt><dd>{k.problem}</dd>
+                        <dt>해결</dt><dd>{k.action}</dd>
+                        <dt>결과</dt><dd>{k.result}</dd>
+                      </dl>
+                    </li>
+                  ))}
+                </ol>
+                {p.others && <ul class="others">{p.others.map((o) => <li>{o}</li>)}</ul>}
+                <p class="techs">관련기술: {p.techs}</p>
+                {p.link && <p class="techs">Link: <a href={p.link.url}>{p.link.url}</a></p>}
+              </article>
+            </div>
+          </div>
+        ))}
+        <ul class="side-works">
+          {sideWorks.map((w) => (
+            <li>
+              <a href={w.url}>{w.name}</a><span class="side-range">{w.range}</span>
+              <p>{w.body}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="section">
+        <h2>AI 활용 경험</h2>
+        <ul class="plain">{aiExperience.map((a) => <li>{a}</li>)}</ul>
+      </section>
+
+      <section class="section">
+        <h2>스킬</h2>
+        <ul class="chips">{skills.map((s) => <li>{s}</li>)}</ul>
+      </section>
+
+      <section class="section">
+        <h2>학력</h2>
+        <div class="company">
+          <div class="icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 9l10-5 10 5-10 5-10-5zM6 11v5c3 2 9 2 12 0v-5" /></svg>
+          </div>
+          <div class="company-body">
+            <p class="company-name">{education.school}</p>
+            <p class="meta"><span>{education.range}</span><i></i><span>{education.detail}</span></p>
+            <ul class="others">{education.notes.map((n) => <li>{n}</li>)}</ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>자격증</h2>
+        {certificates.map((c) => (
+          <div class="company">
+            <div class="icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M7 10h6M7 14h4" /></svg>
+            </div>
+            <div class="company-body">
+              <p class="company-name">{c.name}</p>
+              <p class="meta"><span>{c.date}</span><i></i><span>{c.issuer}</span></p>
+            </div>
+          </div>
+        ))}
+      </section>
+
+      <section class="section">
+        <h2>링크</h2>
+        <ul class="links">
+          {links.map((l) => (
+            <li><span>{l.label}</span><a href={l.url}>{l.url}</a></li>
+          ))}
+        </ul>
+      </section>
+    </main>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --fg: #191f28;
+    --fg-2: #333d4b;
+    --muted: #6b7684;
+    --line: #e5e8eb;
+    --chip: #f2f4f6;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: #f2f4f6; }
+  body {
+    font-family: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', sans-serif;
+    color: var(--fg);
+    font-size: 13.5px;
+    line-height: 1.65;
+    letter-spacing: -0.005em;
+    word-break: keep-all;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  ul, ol { list-style: none; }
+
+  .toolbar {
+    max-width: 210mm;
+    margin: 1.5rem auto 0.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .toolbar button {
+    padding: 0.45rem 0.9rem;
+    border: 0;
+    border-radius: 8px;
+    background: var(--fg);
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .toolbar .warn { color: #e42939; }
+
+  .paper {
+    max-width: 210mm;
+    margin: 0 auto 3rem;
+    padding: 20mm 18mm;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.06);
+  }
+
+  /* ── 헤더 ─────────────────────── */
+  .head h1 { font-size: 30px; font-weight: 700; letter-spacing: 0.04em; }
+  .contact { display: flex; gap: 1rem; margin-top: 0.35rem; color: var(--muted); font-size: 12.5px; }
+  .placeholder { color: #e42939; }
+  .headline { margin-top: 1.6rem; font-size: 15px; font-weight: 700; }
+  .intro { margin-top: 0.45rem; color: var(--fg-2); }
+
+  .strengths {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+    margin-top: 1.4rem;
+  }
+  .strength { padding: 0.75rem 0.9rem; border-radius: 10px; background: var(--chip); break-inside: avoid; }
+  .strength-title { font-weight: 700; font-size: 13px; }
+  .strength-body { margin-top: 0.2rem; font-size: 12px; color: var(--fg-2); line-height: 1.55; }
+
+  /* ── 섹션 ─────────────────────── */
+  .section { margin-top: 2.8rem; }
+  .section h2 {
+    font-size: 19px;
+    font-weight: 700;
+    padding-bottom: 0.6rem;
+    border-bottom: 1.5px solid var(--fg);
+    break-after: avoid;
+  }
+  .section h2 small { margin-left: 0.4rem; font-size: 13px; font-weight: 400; color: var(--muted); }
+
+  .company { display: grid; grid-template-columns: 38px 1fr; gap: 1.1rem; padding-top: 1.4rem; }
+  .icon {
+    width: 38px; height: 38px;
+    display: grid; place-items: center;
+    border-radius: 10px;
+    background: var(--chip);
+    color: var(--muted);
+  }
+  .company-name { font-size: 15px; font-weight: 700; }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; font-size: 13px; color: var(--fg-2); }
+  .meta i { width: 1px; height: 10px; background: var(--line); }
+  .company-summary { margin-top: 0.4rem; color: var(--fg-2); }
+
+  .project { padding-top: 1.3rem; margin-top: 1.1rem; border-top: 1px solid var(--line); }
+  .project--first { margin-top: 0; padding-top: 0; border-top: 0; }
+  .project-name { font-size: 14.5px; font-weight: 700; }
+  .project-name a, .case-title a { text-decoration: underline; text-decoration-color: #b0b8c1; text-underline-offset: 3px; }
+  .overview { margin-top: 0.55rem; color: var(--fg-2); }
+  .caveat { margin-top: 0.4rem; font-size: 12px; color: var(--muted); }
+
+  .cases { margin-top: 0.9rem; counter-reset: case; display: grid; gap: 0.85rem; }
+  .case { counter-increment: case; break-inside: avoid; }
+  .case-title { font-weight: 700; font-size: 13.5px; }
+  .case-title::before { content: counter(case) '. '; }
+  .case dl {
+    display: grid;
+    grid-template-columns: 2.6em 1fr;
+    gap: 0.15rem 0.5rem;
+    margin-top: 0.3rem;
+    padding-left: 0.9rem;
+    border-left: 2px solid var(--line);
+    font-size: 12.5px;
+  }
+  .case dt { color: var(--muted); font-weight: 600; }
+  .case dd { color: var(--fg-2); }
+
+  .others { margin-top: 0.8rem; display: grid; gap: 0.15rem; }
+  .others li, .plain li { position: relative; padding-left: 0.85rem; color: var(--fg-2); }
+  .others li::before, .plain li::before { content: '-'; position: absolute; left: 0; color: var(--muted); }
+  .plain { margin-top: 1rem; display: grid; gap: 0.3rem; }
+
+  .techs { margin-top: 0.7rem; font-size: 12.5px; color: var(--muted); }
+  .techs + .techs { margin-top: 0; }
+
+  .side-works { margin: 1.4rem 0 0 calc(38px + 1.1rem); padding-top: 1.1rem; border-top: 1px solid var(--line); display: grid; gap: 0.6rem; }
+  .side-works a { font-weight: 700; text-decoration: underline; text-decoration-color: #b0b8c1; text-underline-offset: 3px; }
+  .side-range { margin-left: 0.5rem; font-size: 12px; color: var(--muted); }
+  .side-works p { color: var(--fg-2); font-size: 12.5px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 1.1rem; }
+  .chips li { padding: 0.3rem 0.75rem; border: 1px solid var(--line); border-radius: 8px; font-size: 12.5px; }
+
+  .links { margin-top: 1rem; display: grid; gap: 0.5rem; }
+  .links li { display: grid; gap: 0.05rem; }
+  .links span { font-weight: 600; }
+  .links a { color: var(--muted); font-size: 12.5px; }
+
+  @page { size: A4; margin: 14mm 0; }
+  @media print {
+    html { background: #fff; }
+    [data-print-hide] { display: none !important; }
+    .paper { max-width: none; margin: 0; padding: 0 16mm; border-radius: 0; box-shadow: none; }
+    a { color: inherit; }
+  }
+</style>

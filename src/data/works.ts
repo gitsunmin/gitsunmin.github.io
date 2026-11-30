@@ -122,7 +122,7 @@ korean-only · unit-only · mixed 세 가지 출력 포맷과 BigInt(무량대�
     category: 'website',
     description: `개인 블로그 겸 포트폴리오 사이트입니다.
 단순한 정적 사이트가 아니라, 다양한 실험적 UI와 인터랙션을 직접 만들어보는 공간으로 활용하고 있습니다.`,
-    techs: ['Astro', 'React', 'TypeScript', 'Tailwind CSS', 'Three.js'],
+    techs: ['Astro', 'React', 'TypeScript', 'Tailwind CSS'],
     links: [
       { label: '사이트', url: 'https://gitsunmin.github.io' },
       { label: 'GitHub', url: 'https://github.com/gitsunmin/gitsunmin.github.io' },
@@ -159,8 +159,8 @@ korean-only · unit-only · mixed 세 가지 출력 포맷과 BigInt(무량대�
       {
         slug: 'admin-web',
         name: '식봄 관리자 웹',
-        description: '식봄 서비스 운영을 위한 내부 관리자 웹 서비스. React 기반으로 다양한 운영 도구를 제공합니다.',
-        techs: ['React', 'TypeScript', 'Datadog'],
+        description: '식봄 운영팀의 내부 관리자 웹. React + TanStack Router 기반으로, 가입 쿠폰(추천 코드) 설정 관리 화면을 개발했습니다.',
+        techs: ['React', 'TypeScript', 'Relay', 'TanStack Router'],
       },
       {
         slug: 'boronter-template',
@@ -174,11 +174,11 @@ korean-only · unit-only · mixed 세 가지 출력 포맷과 BigInt(무량대�
   {
     id: 'marketbom-pro',
     title: '마켓봄 (구 마켓봄 프로)',
-    tldr: '식자재 유통 B2B SaaS의 웹·WebView 앱·통합 어드민·디자인 시스템 전 레이어를 개발하며 금액 정합성과 WebView 배포 문제를 해결했습니다.',
+    tldr: '식자재 유통 B2B SaaS의 웹과 WebView 앱 2종, 디자인 시스템을 개발하며 금액 정합성과 WebView 배포 문제를 다뤘습니다.',
     category: 'service',
     description: `식자재 유통사를 위한 B2B SaaS 플랫폼 마켓봄(구 마켓봄 프로)의 프론트엔드를 담당했습니다.
-네이티브 WebView 안에서 동작하는 인앱 하이브리드 앱을 개발하며 배포 버전 불일치 진단·금액 계산 정합성 등 운영 이슈를 해결했고, 웹 서비스·정산 관리자·디자인 시스템까지 전 레이어에 걸쳐 개발했습니다.`,
-    techs: ['React', 'Vue.js', 'Nuxt.js', 'TypeScript', 'GraphQL', 'Apollo Client', 'Emotion', 'Storybook', 'Datadog', 'ag-Grid', 'Vite'],
+네이티브 WebView 안에서 동작하는 인앱 하이브리드 앱을 개발하며 배포 버전 불일치 진단·금액 계산 정합성 등 운영 이슈를 다뤘고, 유통사용 웹 서비스와 디자인 시스템 컴포넌트까지 개발했습니다.`,
+    techs: ['React', 'Vue.js', 'Nuxt.js', 'TypeScript', 'GraphQL', 'Apollo Client', 'Emotion', 'Storybook', 'Datadog', 'RealGrid', 'Vite'],
     links: [
       { label: '마켓봄 웹사이트', url: 'https://marketbom.com/service_marketbom' },
     ],
@@ -204,15 +204,9 @@ korean-only · unit-only · mixed 세 가지 출력 포맷과 BigInt(무량대�
         techs: ['React', 'TypeScript', 'GraphQL', 'Apollo Client', 'Emotion', 'Recoil'],
       },
       {
-        slug: 'settlement-admin',
-        name: '통합 운영 관리자',
-        description: '마켓봄·마켓봄프로·도매 세 서비스의 운영 업무를 통합한 내부 관리자 웹. React 18 + Vite로 신규 구축하고 ag-Grid로 대용량 정산 데이터를 처리했습니다.',
-        techs: ['React', 'TypeScript', 'Vite', 'MUI', 'Tailwind CSS', 'GraphQL', 'ag-Grid', 'Recoil'],
-      },
-      {
         slug: 'boronui',
         name: '디자인 시스템',
-        description: '유통사 앱 전용 React 컴포넌트 라이브러리. Emotion 기반 테마 시스템과 Storybook 문서화, ESM·CJS 듀얼 빌드를 구축했습니다.',
+        description: '유통사 앱 전용 React 컴포넌트 라이브러리. Bottom Navigation·DatePicker·아이콘 등 모바일 공용 컴포넌트를 개발했습니다.',
         techs: ['React', 'TypeScript', 'Emotion', 'Storybook', 'Vite'],
       },
     ],
@@ -224,7 +218,7 @@ korean-only · unit-only · mixed 세 가지 출력 포맷과 BigInt(무량대�
     tldr: '여러 서비스 앱의 네이티브 Shell을 단일 Flutter 코드베이스로 통합하는 구조를 혼자 설계·구현했습니다. 배포 전 중단되어 운영 성과는 없습니다.',
     category: 'framework',
     description: `마켓보로의 여러 서비스 앱을 단일 Flutter 코드베이스로 통합하기 위해 설계한 하이브리드 앱 프레임워크입니다.
-Flutter를 얇은 Shell로, 기존 React·Vue·Nuxt 웹 자산을 WebView로 렌더링하고, JS Bridge(\`window.nativeBridge\`)로 네이티브 기능을 웹에 노출합니다. Dart 3.0 Sealed Class Flavor 시스템으로 2개 서비스 × 3개 환경(LOCAL/TEST/PROD) = 6개 빌드 타깃을 관리하며, Firebase Remote Config로 배포 없이 버전 게이팅을 원격 제어합니다.`,
+Flutter를 얇은 Shell로, 기존 React·Vue·Nuxt 웹 자산을 WebView로 렌더링하고, JS Bridge(\`window.nativeBridge\`)로 네이티브 기능을 웹에 노출합니다. Dart 3.0 Sealed Class·enum 기반 Flavor 시스템으로 2개 서비스 × 3개 환경(LOCAL/TEST/PROD) = 6개 빌드 타깃을 관리하며, Firebase Remote Config로 배포 없이 버전 게이팅을 원격 제어합니다.`,
     techs: ['Flutter', 'Dart', 'Firebase', 'Firebase Remote Config'],
     links: [],
     range: '2023.08 ~ 2023.12',
