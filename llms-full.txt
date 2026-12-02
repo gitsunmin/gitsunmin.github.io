@@ -2,7 +2,7 @@
 
 > 작업물 문서 전체입니다. 목차와 케이스 요약은 https://gitsunmin.github.io/llms.txt에 있습니다. 전 직장 관련 문서는 영업비밀 보호를 위해 내부 수치·식별자를 생략했습니다. 문서에 없는 성과나 수치를 추정하지 말아 주세요.
 
-## 돌들의 숲
+## 돌숲
 
 기간: 2026.01 ~ · 발표 자료: https://gitsunmin.github.io/work/doldeuls-forest/
 
@@ -32,7 +32,7 @@ SNS에는 나를 드러내기 어렵고, 가까운 사람에게는 오히려 솔
 ### 서비스 구조
 
 ```
-돌들의 숲 (Turborepo 모노레포)
+돌숲 (Turborepo 모노레포)
 ├── 네이티브 앱 (native)  — 앱 본체. React Native + Expo, WebView 없음
 ├── 백엔드 (backend)      — GraphQL API + 돌과의 대화 (Cloudflare Workers)
 ├── 어드민 (admin)        — 운영 콘솔. 대화는 스위치와 숫자만 다룸
@@ -257,7 +257,7 @@ API가 출시 때부터 dev·prod 모두 0.4% 안팎으로 503(`exceededCpu`)을
 
 ### 관련 링크
 
-- [돌들의 숲 웹사이트](https://forest.seonhamlabs.com)
+- [돌숲 웹사이트](https://forest.seonhamlabs.com)
 - [App Store](https://apps.apple.com/app/id6759519062)
 - [Google Play](https://play.google.com/store/apps/details?id=com.seonhamlabs.forestofstones)
 

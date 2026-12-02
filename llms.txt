@@ -8,7 +8,7 @@
 - [작업물 목록](https://gitsunmin.github.io/works/): 작업물 검색과 전체 목록
 - [경력](https://gitsunmin.github.io/careers/)
 
-## 돌들의 숲 (2026.01 ~)
+## 돌숲 (2026.01 ~)
 
 혼잣말에 AI 돌이 대답하고 고민은 돌탑으로 쌓는 익명 위로 앱을 기획부터 출시·운영까지 혼자 맡았고, 순수 React Native 재구현과 AI 대화의 위기 대응·개인정보 설계까지 했습니다.
 
