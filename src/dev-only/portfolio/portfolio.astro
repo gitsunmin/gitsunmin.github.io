@@ -1,0 +1,492 @@
+---
+/**
+ * 포트폴리오 — works 사례를 골라 A4 세로로 인쇄(PDF)하는 페이지.
+ *
+ * `astro dev`에서만 /resume/portfolio/ 로 주입된다. 운영 빌드에는 생성되지 않는다.
+ *
+ * 본문은 works MDX를 그대로 렌더해 쓴다. 문서마다 한 번만 렌더해 숨겨 두고, 고른 사례의
+ * <section data-work-case>(rehype-work-sections가 만든 케이스 묶음)를 인쇄 전에 자리로 옮긴다.
+ * 서버에서 HTML을 잘라 내지 않는 이유: MDX 렌더 결과는 컴포넌트 단위로만 다룰 수 있어
+ * 케이스 하나만 골라 렌더할 방법이 없다. 같은 문서를 사례 수만큼 렌더하면 id가 겹친다.
+ *
+ * 연락처는 ../career/contact.local.json(gitignore)에서 읽는다.
+ */
+import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
+import { type CollectionEntry, getCollection, render } from 'astro:content';
+import { Works } from '@/data/works';
+import { type BriefSource, resolveBriefs, type WorkBrief } from '@/lib/workBriefs';
+import { profile } from '../career/data';
+import { appendixWorks, picks, SITE } from './selection';
+
+type Contact = { email?: string };
+const localContact = Object.values(
+  import.meta.glob<{ default: Contact }>('../career/contact.local.json', { eager: true }),
+)[0]?.default;
+const contact: Contact = localContact ?? {};
+
+const entries = await getCollection('works');
+const entryOf = (docId: string) => {
+  const entry = entries.find((e: CollectionEntry<'works'>) => e.id.replace(/\.mdx$/, '') === docId);
+  if (!entry) throw new Error(`포트폴리오: works 문서 ${docId}를 찾지 못했습니다.`);
+  return entry;
+};
+
+type Doc = {
+  id: string;
+  workId: string;
+  workTitle: string;
+  chapterName?: string;
+  range: string;
+  contributions: string[];
+  /** 최상위 문서의 caveat(예: 배포 전 중단). 장 문서도 소속 프로젝트의 것을 따른다. */
+  caveat?: string;
+  briefs: WorkBrief[];
+  Content: Awaited<ReturnType<typeof render>>['Content'];
+};
+
+const docCache = new Map<string, Doc>();
+const loadDoc = async (workId: string, chapter?: string): Promise<Doc> => {
+  const id = chapter ? `${workId}/${chapter}` : workId;
+  const cached = docCache.get(id);
+  if (cached) return cached;
+
+  const work = Works.find((w) => w.id === workId);
+  if (!work) throw new Error(`포트폴리오: data/works.ts에 ${workId}가 없습니다.`);
+  const repo = chapter ? work.subRepos?.find((r) => r.slug === chapter) : undefined;
+  if (chapter && !repo) throw new Error(`포트폴리오: ${workId}에 장 ${chapter}가 없습니다.`);
+
+  const entry = entryOf(id);
+  const { Content, headings } = await render(entry);
+  const doc: Doc = {
+    id,
+    workId,
+    workTitle: work.title,
+    chapterName: repo?.name,
+    range: work.range,
+    contributions: entry.data.contributions ?? [],
+    caveat: entryOf(workId).data.caveat,
+    briefs: resolveBriefs({
+      workId,
+      workTitle: work.title,
+      chapter: repo?.name,
+      techs: repo?.techs ?? work.techs,
+      briefs: (entry.data.briefs ?? []) as BriefSource[],
+      body: entry.body ?? '',
+      headings,
+    }).filter((b) => b.kind === 'case'),
+    Content,
+  };
+  docCache.set(id, doc);
+  return doc;
+};
+
+/** 고른 사례. 번호는 이 문서 안에서 새로 매긴다(원문의 `문제 N`은 문서마다 1부터라 겹친다). */
+const items = await Promise.all(
+  picks.map(async (pick, index) => {
+    const doc = await loadDoc(pick.work, pick.chapter);
+    const brief = doc.briefs.find((b) => b.label === `문제 ${pick.case}`);
+    if (!brief) throw new Error(`포트폴리오: ${doc.id}의 문제 ${pick.case}에 briefs 요약이 없습니다.`);
+    return { no: String(index + 1).padStart(2, '0'), doc, brief };
+  }),
+);
+
+/** 같은 문서의 사례가 이어지면 "맡은 일"은 처음 한 번만 싣는다. 뒤의 사례는 앞 사례를 가리킨다. */
+const firstNoOf = new Map<string, string>();
+for (const item of items) if (!firstNoOf.has(item.doc.id)) firstNoOf.set(item.doc.id, item.no);
+
+/** 본문을 렌더해 둘 문서. 사례를 여럿 고른 문서도 한 번만 렌더한다. */
+const sourceDocs = [...new Map(items.map((item) => [item.doc.id, item.doc])).values()];
+
+/** 담지 않은 사례 — 마지막 쪽에 한 줄씩. */
+const pickedIds = new Set(items.map((item) => item.brief.id));
+const appendix: { title: string; briefs: WorkBrief[] }[] = [];
+for (const workId of appendixWorks) {
+  const work = Works.find((w) => w.id === workId);
+  if (!work) continue;
+  const docs = [await loadDoc(workId), ...(await Promise.all((work.subRepos ?? []).map((r) => loadDoc(workId, r.slug))))];
+  const rest = docs.flatMap((d) => d.briefs).filter((b) => !pickedIds.has(b.id));
+  if (rest.length > 0) appendix.push({ title: work.title, briefs: rest });
+}
+
+/** 영업비밀 고지가 붙은 프로젝트. 사례마다 반복하지 않고 표지에 한 번 적는다. */
+const disclosed = [...new Set(items.map((item) => item.doc.workId))]
+  .filter((workId) => entryOf(workId).data.disclaimer)
+  .map((workId) => Works.find((w) => w.id === workId)?.title ?? workId);
+
+/** works 검색은 `/works/?q=…`로 바로 열린다(components/pages/Works.tsx의 QUERY_PARAM). */
+const searchUrl = (query: string) => `${SITE}/works/?q=${encodeURIComponent(query)}`;
+const searchExamples = ['Datadog', 'WebView', '성능', 'GraphQL'];
+
+const caseUrl = (brief: WorkBrief) => `${SITE}${brief.href}`;
+const displayUrl = (url: string) => decodeURI(url).replace(/^https:\/\//, '');
+const whereOf = (doc: Doc) => [doc.workTitle, doc.chapterName].filter(Boolean).join(' › ');
+
+/** 프론트매터 문자열의 `**굵게**`만 살린다. 먼저 이스케이프해 태그 주입을 막는다. */
+const withStrong = (text: string) =>
+  text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+---
+
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>김선민 포트폴리오</title>
+  </head>
+  <body>
+    <div class="toolbar" data-print-hide>
+      <button type="button" onclick="window.print()">PDF로 저장 (인쇄)</button>
+      <span>인쇄 대상 “PDF로 저장” · 용지 A4 · 여백 기본값 · “배경 그래픽” 켜기 · 머리글/바닥글 끄기</span>
+      {!localContact && <span class="warn">contact.local.json이 없어 연락처가 비어 있습니다.</span>}
+      <span class="warn" id="missing" hidden></span>
+    </div>
+
+    <main class="paper">
+      {/* ── 표지 · 목차 ─────────────────────────────── */}
+      <header class="cover">
+        <p class="eyebrow">Portfolio · 문제 해결 사례</p>
+        <h1>{profile.name}</h1>
+        <p class="headline">{profile.headline}</p>
+        <ul class="contact">
+          {contact.email && <li><span>Email</span>{contact.email}</li>}
+          {!localContact && <li class="placeholder">연락처</li>}
+          <li><span>GitHub</span><a href="https://github.com/gitsunmin">github.com/gitsunmin</a></li>
+          <li><span>Portfolio</span><a href={`${SITE}/works/`}>gitsunmin.github.io/works</a></li>
+        </ul>
+      </header>
+
+      <section class="guide">
+        <p>
+          실무에서 부딪힌 문제 중 {items.length}개를 골라 실었습니다. 각 사례는 <b>상황 → 원인 → 접근과 결정 → 결과 → 한계</b>
+          순서로, 무엇이 제약이었고 왜 그렇게 판단했는지까지 적었습니다. 사례마다 첫머리에 세 줄 요약이 있어 요약만 훑어도 됩니다.
+        </p>
+        <p class="guide-search">
+          여기 싣지 않은 사례까지 모두 <a href={`${SITE}/works/`}><b>gitsunmin.github.io/works</b></a>에서 검색할 수 있습니다.
+          기술·경험·문제로 찾아보세요 — 예: {searchExamples.map((q, i) => (
+            <>{i > 0 && ', '}<a href={searchUrl(q)}>{q}</a></>
+          ))}
+        </p>
+      </section>
+
+      <section class="toc">
+        <h2>목차</h2>
+        <table>
+          <thead>
+            <tr><th>No.</th><th>프로젝트</th><th>문제</th><th>결과</th></tr>
+          </thead>
+          <tbody>
+            {items.map(({ no, doc, brief }) => (
+              <tr>
+                <td class="toc-no"><a href={`#case-${no}`}>{no}</a></td>
+                <td class="toc-project">
+                  <a href={`#case-${no}`}>{whereOf(doc)}</a>
+                  <span>{doc.range}</span>
+                </td>
+                <td>{brief.problem}</td>
+                <td>{brief.result}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {disclosed.length > 0 && (
+          <p class="note">
+            {disclosed.join('·')} 사례는 전 직장의 영업비밀 보호를 위해 내부 식별자·파일 경로·연동 규격 등 일부 항목을 생략하거나 실제와 다르게 표기했습니다.
+          </p>
+        )}
+      </section>
+
+      {/* ── 사례 ──────────────────────────────────── */}
+      {items.map(({ no, doc, brief }) => (
+        <article class="case" id={`case-${no}`}>
+          <header class="case-head">
+            <p class="case-meta">
+              <span class="case-no">사례 {no}</span>
+              <span>{whereOf(doc)}</span>
+              <span class="case-range">{doc.range}</span>
+            </p>
+            <h2>{brief.title}</h2>
+            <dl class="brief">
+              <dt>문제</dt><dd>{brief.problem}</dd>
+              <dt>결정</dt><dd>{brief.decision}</dd>
+              <dt>결과</dt><dd>{brief.result}</dd>
+            </dl>
+            {doc.caveat && <p class="caveat" set:html={withStrong(doc.caveat)} />}
+            {doc.contributions.length > 0 && firstNoOf.get(doc.id) !== no && (
+              <p class="roles-ref">이 프로젝트에서 맡은 일은 <a href={`#case-${firstNoOf.get(doc.id)}`}>사례 {firstNoOf.get(doc.id)}</a>에 적었습니다.</p>
+            )}
+            {doc.contributions.length > 0 && firstNoOf.get(doc.id) === no && (
+              <div class="roles">
+                <p>이 프로젝트에서 맡은 일</p>
+                <ul>{doc.contributions.map((c) => <li>{c}</li>)}</ul>
+              </div>
+            )}
+            <p class="source">원문 <a href={caseUrl(brief)}>{displayUrl(caseUrl(brief))}</a></p>
+          </header>
+          <div class="case-body" data-case-slot data-source={doc.id} data-slug={brief.slug} data-work={doc.workId}></div>
+        </article>
+      ))}
+
+      {/* ── 담지 않은 사례 ─────────────────────────── */}
+      {appendix.length > 0 && (
+        <section class="appendix">
+          <h2>그 밖의 사례</h2>
+          <p class="appendix-lead">
+            지면 관계로 싣지 않은 사례입니다. 전문은 링크의 포트폴리오 문서에 있습니다.
+            궁금한 기술이나 경험이 있다면 <a href={`${SITE}/works/`}>gitsunmin.github.io/works</a>의 검색창에 입력해 보세요.
+            검색 결과에서 해당 사례의 위치로 바로 이동할 수 있습니다.
+          </p>
+          {appendix.map((group) => (
+            <div class="appendix-group">
+              <p class="appendix-title">{group.title}</p>
+              <ul>
+                {group.briefs.map((b) => (
+                  <li>
+                    <a href={caseUrl(b)}>{[b.chapter, b.title].filter(Boolean).join(' › ')}</a>
+                    <span>{b.problem} → {b.result}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </section>
+      )}
+    </main>
+
+    {/* 본문 원본. 아래 스크립트가 고른 사례만 자리로 옮기고 지운다. */}
+    {sourceDocs.map((doc) => (
+      <div data-case-source={doc.id} hidden>
+        <doc.Content />
+      </div>
+    ))}
+
+    <script is:inline define:vars={{ SITE }}>
+      const missing = [];
+      for (const slot of document.querySelectorAll('[data-case-slot]')) {
+        const { source, slug, work } = slot.dataset;
+        const host = document.querySelector(`[data-case-source="${CSS.escape(source)}"]`);
+        const heading = host?.querySelector(`h2[id="${CSS.escape(slug)}"]`);
+        const section = heading?.closest('section[data-work-case]');
+        if (!section) {
+          missing.push(`${source}#${slug}`);
+          continue;
+        }
+        slot.append(section);
+
+        // 종이 위에서는 상대 경로가 아무 데도 닿지 않는다. 사이트 주소로 바꾼다.
+        for (const a of section.querySelectorAll('a[href]')) {
+          const href = a.getAttribute('href');
+          if (href.startsWith('#')) a.href = `${SITE}/work/${work}/${href}`;
+          else if (href.startsWith('/')) a.href = `${SITE}${href}`;
+        }
+        // 접힌 참고 자료는 인쇄에서 펼쳐 둔다.
+        for (const details of section.querySelectorAll('details')) details.open = true;
+      }
+      for (const host of document.querySelectorAll("[data-case-source]")) host.remove();
+
+      if (missing.length > 0) {
+        const warn = document.getElementById('missing');
+        warn.hidden = false;
+        warn.textContent = `본문에서 찾지 못한 사례: ${missing.join(', ')}`;
+      }
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --fg: #191f28;
+    --fg-2: #333d4b;
+    --muted: #6b7684;
+    --line: #e5e8eb;
+    --chip: #f2f4f6;
+    --accent: #3182f6;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: #f2f4f6; }
+  body {
+    font-family: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', sans-serif;
+    color: var(--fg);
+    font-size: 12.5px;
+    line-height: 1.68;
+    letter-spacing: -0.005em;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+
+  .toolbar {
+    max-width: 210mm;
+    margin: 1.5rem auto 0.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .toolbar button {
+    padding: 0.45rem 0.9rem;
+    border: 0;
+    border-radius: 8px;
+    background: var(--fg);
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .toolbar .warn { color: #e42939; }
+
+  .paper {
+    max-width: 210mm;
+    margin: 0 auto 3rem;
+    padding: 20mm 18mm;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.06);
+  }
+
+  /* ── 표지 ─────────────────────── */
+  .eyebrow { font-size: 12px; font-weight: 600; color: var(--accent); letter-spacing: 0.02em; }
+  .cover h1 { margin-top: 0.4rem; font-size: 30px; font-weight: 700; letter-spacing: 0.04em; }
+  .cover .headline { margin-top: 0.3rem; font-size: 15px; font-weight: 600; color: var(--fg-2); }
+  .contact { list-style: none; display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem; margin-top: 1rem; font-size: 12.5px; color: var(--fg-2); }
+  .contact span { margin-right: 0.4rem; color: var(--muted); }
+  .placeholder { color: #e42939; }
+
+  .guide { margin-top: 1.6rem; padding: 0.9rem 1rem; border-radius: 10px; background: var(--chip); color: var(--fg-2); font-size: 12.5px; }
+
+  .guide-search { margin-top: 0.5rem; }
+  .guide-search a, .appendix-lead a { text-decoration: underline; text-decoration-color: #b0b8c1; text-underline-offset: 2px; }
+  .toc { margin-top: 2rem; }
+  .toc h2, .appendix h2 {
+    font-size: 17px;
+    font-weight: 700;
+    padding-bottom: 0.5rem;
+    border-bottom: 1.5px solid var(--fg);
+  }
+  .toc table { width: 100%; border-collapse: collapse; margin-top: 0.4rem; font-size: 12px; }
+  .toc th { padding: 0.45rem 0.5rem; text-align: left; font-weight: 600; color: var(--muted); border-bottom: 1px solid var(--line); }
+  .toc td { padding: 0.55rem 0.5rem; vertical-align: top; border-bottom: 1px solid var(--line); color: var(--fg-2); }
+  .toc tr { break-inside: avoid; }
+  .toc th:first-child, .toc-no { width: 3em; white-space: nowrap; }
+  .toc-no { font-weight: 700; color: var(--accent) !important; }
+  .toc-project { width: 11.5em; }
+  .toc-project a { display: block; font-weight: 600; color: var(--fg); }
+  .toc-project span { font-size: 11px; color: var(--muted); }
+  .note { margin-top: 0.8rem; font-size: 11px; color: var(--muted); }
+
+  /* ── 사례 머리 ─────────────────── */
+  .case { margin-top: 3rem; padding-top: 2.5rem; border-top: 1px dashed var(--line); }
+  .case-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 0.7rem; font-size: 12px; color: var(--muted); }
+  .case-no { font-weight: 700; color: var(--accent); }
+  .case-range { margin-left: auto; }
+  .case-head h2 { margin-top: 0.35rem; font-size: 21px; font-weight: 700; line-height: 1.4; letter-spacing: -0.01em; }
+  .brief {
+    display: grid;
+    grid-template-columns: 2.6em 1fr;
+    gap: 0.2rem 0.6rem;
+    margin-top: 0.9rem;
+    padding: 0.8rem 1rem;
+    border-radius: 10px;
+    background: var(--chip);
+    font-size: 12.5px;
+  }
+  .brief dt { font-weight: 700; color: var(--muted); }
+  .brief dd { color: var(--fg-2); }
+  .caveat { margin-top: 0.6rem; padding: 0.55rem 0.9rem; border-left: 3px solid #f59f00; background: #fff9db; font-size: 12px; color: var(--fg-2); }
+  .roles { margin-top: 0.8rem; font-size: 12px; color: var(--fg-2); }
+  .roles > p { font-weight: 600; color: var(--muted); }
+  .roles ul { list-style: none; margin-top: 0.15rem; display: grid; gap: 0.05rem; }
+  .roles li { position: relative; padding-left: 0.85rem; }
+  .roles li::before { content: '-'; position: absolute; left: 0; color: var(--muted); }
+  .roles-ref { margin-top: 0.8rem; font-size: 12px; color: var(--muted); }
+  .roles-ref a { text-decoration: underline; text-underline-offset: 2px; }
+  .source { margin-top: 0.6rem; font-size: 11px; color: var(--muted); }
+  .source a { text-decoration: underline; text-decoration-color: #b0b8c1; text-underline-offset: 2px; }
+
+  /* ── 사례 본문 (works MDX 그대로) ─ */
+  .case-body { margin-top: 1.4rem; }
+  /* 덱 전용 구조는 걷어 낸다: 슬라이드 껍데기는 지우고, 제목·단계 띠·문제 번호는 머리에서 대신한다. */
+  .case-body [data-slide],
+  .case-body [data-slide-body] { display: contents; }
+  .case-body h2,
+  .case-body ol[data-case-steps],
+  .case-body [data-work-case-label],
+  .case-body [data-print-hide] { display: none; }
+
+  .case-body h3 {
+    margin: 1.25rem 0 0.4rem;
+    padding-left: 0.6rem;
+    border-left: 3px solid var(--fg);
+    font-size: 14.5px;
+    font-weight: 700;
+    line-height: 1.4;
+    break-after: avoid;
+  }
+  .case-body h4 { margin: 1.1rem 0 0.35rem; font-size: 13.5px; font-weight: 700; break-after: avoid; }
+  .case-body p { margin: 0.45rem 0; color: var(--fg-2); }
+  .case-body strong { color: var(--fg); font-weight: 700; }
+  .case-body ul, .case-body ol { margin: 0.5rem 0; padding-left: 1.3rem; color: var(--fg-2); }
+  .case-body li { margin: 0.2rem 0; }
+  .case-body li > p { margin: 0; }
+  .case-body a { text-decoration: underline; text-decoration-color: #b0b8c1; text-underline-offset: 2px; }
+  .case-body blockquote {
+    margin: 0.8rem 0;
+    padding: 0.6rem 0.9rem;
+    border-left: 3px solid var(--line);
+    background: #f9fafb;
+    break-inside: avoid;
+  }
+  .case-body blockquote p { margin: 0.2rem 0; }
+  .case-body table { width: 100%; margin: 0.7rem 0; border-collapse: collapse; font-size: 12px; break-inside: avoid; }
+  .case-body th, .case-body td { padding: 0.4rem 0.55rem; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .case-body th { background: var(--chip); font-weight: 600; }
+  .case-body code { padding: 0.05rem 0.3rem; border-radius: 4px; background: var(--chip); font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 0.88em; }
+  .case-body pre {
+    margin: 0.7rem 0;
+    padding: 0.8rem 0.9rem;
+    border-radius: 8px;
+    font-size: 11px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    break-inside: avoid;
+  }
+  .case-body pre code { padding: 0; background: none; font-size: inherit; }
+  .case-body img { display: block; max-width: 100%; max-height: 110mm; margin: 0.8rem auto; border: 1px solid var(--line); border-radius: 8px; break-inside: avoid; }
+  .case-body hr { display: none; }
+  .case-body details { margin: 0.8rem 0; }
+  .case-body summary { font-weight: 700; color: var(--muted); list-style: none; }
+
+  /* ── 그 밖의 사례 ─────────────── */
+  .appendix { margin-top: 3rem; padding-top: 2.5rem; border-top: 1px dashed var(--line); }
+  .appendix-lead { margin-top: 0.6rem; font-size: 12px; color: var(--muted); }
+  .appendix-group { margin-top: 1.1rem; break-inside: avoid; }
+  .appendix-title { font-weight: 700; }
+  .appendix ul { list-style: none; margin-top: 0.3rem; display: grid; gap: 0.45rem; }
+  .appendix li { display: grid; font-size: 12.5px; }
+  .appendix li a { font-weight: 600; text-decoration: underline; text-decoration-color: #b0b8c1; text-underline-offset: 2px; }
+  .appendix li span { color: var(--fg-2); }
+
+  @page {
+    size: A4;
+    margin: 12mm 0 14mm;
+    @bottom-center {
+      content: '김선민 · 포트폴리오 · ' counter(page);
+      font-family: 'Pretendard Variable', Pretendard, sans-serif;
+      font-size: 9pt;
+      color: #8b95a1;
+    }
+  }
+  @media print {
+    html { background: #fff; }
+    [data-print-hide] { display: none !important; }
+    .paper { max-width: none; margin: 0; padding: 0 16mm; border-radius: 0; box-shadow: none; }
+    .case, .appendix { margin-top: 0; padding-top: 0; border-top: 0; break-before: page; }
+  }
+</style>

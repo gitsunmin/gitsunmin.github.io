@@ -48,7 +48,7 @@ export const profile = {
   intro: [
     '6년 6개월 동안 B2B 식자재 커머스와 유통 SaaS의 프론트엔드를 맡아 왔습니다. 레거시 PHP와 Next.js가 한 도메인에서 함께 도는 커머스, 네이티브 WebView 안에서 실행되는 하이브리드 앱처럼 한 번에 갈아엎을 수 없는 환경에서 주로 일했습니다.',
     '그 안에서 반복해서 만난 문제는 금액·인쇄물의 정합성, 로컬에서 재현되지 않는 성능 저하, 알림에 묻혀 놓친 장애였습니다. 체감 대신 측정으로 원인을 좁히고, 같은 문제가 다시 생기지 않도록 타입·라이브러리·팀 규칙 같은 구조로 남기는 방식으로 풀어 왔습니다.',
-    '퇴사 후에는 React Native 앱 「돌들의 숲」을 혼자 기획·출시·운영하며, 화면 밖의 백엔드·AI·스토어 배포까지 제품 전체를 책임지는 경험을 쌓고 있습니다.',
+    '퇴사 후에는 React Native 앱 「돌숲」을 혼자 기획·출시·운영하며, 화면 밖의 백엔드·AI·스토어 배포까지 제품 전체를 책임지는 경험을 쌓고 있습니다.',
   ],
 };
 
@@ -214,7 +214,7 @@ export const companies: CareerCompany[] = [
 /** 퇴사 후 개인 작업. 고용 경력과 구분해 별도 섹션으로 둔다. */
 export const personal: CareerProject[] = [
   {
-    name: '돌들의 숲 — 익명 위로 앱 (iOS · Android)',
+    name: '돌숲 — 익명 위로 앱 (iOS · Android)',
     range: '2026.01 - 현재',
     role: '선함연구소 · 기획 · 설계 · 개발 · 배포 · 운영 1인',
     overview:
@@ -274,46 +274,9 @@ export const sideWorks: { name: string; range: string; body: string; url: string
 export const AI_EXPERIENCE_MAX_LENGTH = 50;
 
 export const aiExperience: string[] = [
-  '돌들의 숲 AI 대화 기능 기획·구현, 프롬프트·캐릭터 설계',
+  '돌숲 AI 대화 기능 기획·구현, 프롬프트·캐릭터 설계',
   '시나리오 평가 스크립트로 LLM 3종 비교, 3개 언어 위기 감지 30/30',
   'AI 대화 원문 즉시 삭제·위기 우선 처리 등 안전·개인정보 설계',
   '로컬 LLM(Ollama) 도구 호출 루프를 SDK 없이 구현한 개인 비서 운영',
   '코딩 에이전트로 앱·랜딩 페이지 1인 개발 및 업무 전반에 활용',
-];
-
-export const skills: string[] = [
-  'React',
-  'Next.js',
-  'TypeScript',
-  'GraphQL',
-  'Relay',
-  'Apollo Client',
-  'Vue.js',
-  'Nuxt.js',
-  'React Native',
-  'Expo',
-  'Tailwind CSS',
-  'Emotion',
-  'Storybook',
-  'Vite',
-  'Datadog RUM',
-  'GrowthBook',
-  'Playwright',
-  'Flutter',
-  'Cloudflare Workers',
-];
-
-export const education = {
-  school: '경희대학교',
-  range: '2013.03 - 2023.08',
-  detail: '졸업 · 학사 · 응용물리학과',
-  notes: ['본과 외 컴퓨터공학과·수학과 수업 수강(웹/파이선 프로그래밍, 데이터 분석 코딩, 통계학 등)', '졸업논문 최우수상'],
-};
-
-export const certificates = [{ name: '정보처리기사', date: '2019.08', issuer: '한국산업인력공단' }];
-
-export const links = [
-  { label: 'GitHub', url: 'https://github.com/gitsunmin' },
-  { label: '포트폴리오', url: 'https://gitsunmin.github.io/works/' },
-  { label: '블로그', url: 'https://gitsunmin.github.io' },
 ];

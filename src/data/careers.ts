@@ -60,7 +60,7 @@ export const Career: Career[] = [
         url: 'https://seonhamlabs.com',
       },
       {
-        label: '돌들의 숲',
+        label: '돌숲',
         url: '/work/doldeuls-forest/',
       },
       {

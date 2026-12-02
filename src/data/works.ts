@@ -48,7 +48,7 @@ type Work = {
 export const Works: Work[] = [
   {
     id: 'doldeuls-forest',
-    title: '돌들의 숲',
+    title: '돌숲',
     icon: '/assets/logos/forest-of-stones.webp',
     tldr: '혼잣말에 AI 돌이 대답하고 고민은 돌탑으로 쌓는 익명 위로 앱을 기획부터 출시·운영까지 혼자 맡았고, 순수 React Native 재구현과 AI 대화의 위기 대응·개인정보 설계까지 했습니다.',
     category: 'side-project',
@@ -57,7 +57,7 @@ export const Works: Work[] = [
 2026년 3월 정식 출시한 뒤, 2.0.0에서 순수 React Native 앱으로 전면 재구현하고, 2.1.0에서 영어·일본어를, 2.2.0에서 AI 돌과의 대화를 더했습니다.`,
     techs: ['React Native', 'Expo', 'Expo Router', 'TypeScript', 'Relay', 'Reanimated', 'Zustand', 'i18next', 'Cloudflare Workers', 'Hono', 'GraphQL', 'Pothos', 'Prisma', 'Cloudflare D1', 'Durable Objects', 'Cloudflare AI Gateway', 'Gemini', 'React', 'TanStack Router', 'Tailwind CSS', 'Astro', 'Turborepo', 'Bun'],
     links: [
-      { label: '돌들의 숲', url: 'https://forest.seonhamlabs.com' },
+      { label: '돌숲', url: 'https://forest.seonhamlabs.com' },
       { label: 'App Store', url: 'https://apps.apple.com/app/id6759519062' },
       { label: 'Google Play', url: 'https://play.google.com/store/apps/details?id=com.seonhamlabs.forestofstones' },
     ],

@@ -20,6 +20,8 @@ const devOnlyPages = () => ({
       injectRoute({ pattern: '/resume/career', entrypoint: './src/dev-only/career/career.astro' });
       // 범용 이력서
       injectRoute({ pattern: '/resume/general', entrypoint: './src/dev-only/resume/general.astro' });
+      // 포트폴리오 (works 사례 선별, PDF 인쇄용)
+      injectRoute({ pattern: '/resume/portfolio', entrypoint: './src/dev-only/portfolio/portfolio.astro' });
     },
   },
 });
