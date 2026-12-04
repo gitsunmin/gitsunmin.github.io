@@ -45,7 +45,7 @@ export const Career: Career[] = [
       'GraphQL',
       'Relay',
       'Cloudflare Workers',
-      'Prisma',
+      'Drizzle',
       'Tailwind CSS',
       'Vite',
       'Astro',

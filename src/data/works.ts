@@ -55,7 +55,7 @@ export const Works: Work[] = [
     description: `아무에게도 말하기 싫은 이야기를 내려놓는 익명 위로 앱입니다.
 숲의 나무 밑둥에 앉아 혼잣말을 하면 돌이 대답하고(AI), 사람에게 하고 싶은 이야기는 돌에 적어 돌탑으로 쌓으면 다른 사람이 조약돌로 위로를 얹어 줍니다.
 2026년 3월 정식 출시한 뒤, 2.0.0에서 순수 React Native 앱으로 전면 재구현하고, 2.1.0에서 영어·일본어를, 2.2.0에서 AI 돌과의 대화를 더했습니다.`,
-    techs: ['React Native', 'Expo', 'Expo Router', 'TypeScript', 'Relay', 'Reanimated', 'Zustand', 'i18next', 'Cloudflare Workers', 'Hono', 'GraphQL', 'Pothos', 'Prisma', 'Cloudflare D1', 'Durable Objects', 'Cloudflare AI Gateway', 'Gemini', 'React', 'TanStack Router', 'Tailwind CSS', 'Astro', 'Turborepo', 'Bun'],
+    techs: ['React Native', 'Expo', 'Expo Router', 'TypeScript', 'Relay', 'Reanimated', 'Zustand', 'i18next', 'Cloudflare Workers', 'Hono', 'GraphQL', 'Pothos', 'Drizzle', 'Cloudflare D1', 'Durable Objects', 'Cloudflare AI Gateway', 'Gemini', 'React', 'TanStack Router', 'Tailwind CSS', 'Astro', 'Turborepo', 'Bun'],
     links: [
       { label: '돌숲', url: 'https://forest.seonhamlabs.com' },
       { label: 'App Store', url: 'https://apps.apple.com/app/id6759519062' },

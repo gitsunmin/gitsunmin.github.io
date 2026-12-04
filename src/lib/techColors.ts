@@ -8,6 +8,7 @@ const TECH_COLORS: Record<string, string> = {
   Relay: '#f26b00',
   'Cloudflare Workers': '#f38020',
   Prisma: '#5a67d8',
+  Drizzle: '#65a30d',
   'Tailwind CSS': '#06b6d4',
   Astro: '#ff5d01',
   'Three.js': '#6b7280',

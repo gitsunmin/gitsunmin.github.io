@@ -83,6 +83,7 @@ export const ALIASES: Record<string, string[]> = {
   터보레포: ['turborepo'],
   클라우드플레어: ['cloudflare'],
   프리즈마: ['prisma'],
+  드리즐: ['drizzle'],
   데이터독: ['datadog'],
   이모션: ['emotion'],
   비트: ['vite'],
