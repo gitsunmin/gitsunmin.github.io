@@ -214,18 +214,25 @@ export const companies: CareerCompany[] = [
 /** 퇴사 후 개인 작업. 고용 경력과 구분해 별도 섹션으로 둔다. */
 export const personal: CareerProject[] = [
   {
-    name: '돌숲 — 익명 위로 앱 (iOS · Android)',
+    name: '돌숲 — 소원 돌탑 앱 (iOS · Android)',
     range: '2026.01 - 현재',
     role: '선함연구소 · 기획 · 설계 · 개발 · 배포 · 운영 1인',
     overview:
-      '혼잣말에 AI 돌이 대답하고, 사람에게 하고 싶은 이야기는 돌탑으로 쌓아 서로 위로를 얹는 앱입니다. 2026.03 정식 출시 후 2.0.0 순수 React Native 재구현, 2.1.0 영어·일본어, 2.2.0 AI 대화를 출시했습니다.',
+      '소원을 한 문장으로 적고, 그 소원을 위해 한 일마다 돌을 쌓는 앱입니다. 2026.03 익명 위로 앱으로 출시해 2.0.0 순수 React Native 재구현, 2.2.0 AI 대화를 거쳐 3.0.0(2026.12)에서 소원 돌탑 앱으로 방향을 바꿨습니다.',
     cases: [
+      {
+        title: '운영 중인 앱의 방향 전환을 단계적으로 공개',
+        link: `${WORK}/doldeuls-forest/#운영-중인-앱의-정체성을-바꾸면서-아무것도-깨뜨리지-않아야-했다`,
+        problem: '화면·데이터 모델·약관이 모두 바뀌는 전환을, 기존 앱을 운영하면서 심사 계정에만 먼저 열고 출시일에 한 번에 공개해야 함',
+        action: '배포 스위치·Admin 공개 범위·테스터의 세 단 스위치로 판정을 서버 한 곳에 모으고, 앱 버전 헤더로 구버전 앱은 약관에 알린 종료일까지 기존 동작 유지. 새 데이터는 새 테이블로 분리',
+        result: '심사 계정만 먼저 열어 심사를 통과하고 출시일에 스위치로 전환. 재배포 없이 되돌릴 수 있는 상태로 3.0.0 출시',
+      },
       {
         title: 'WebView 하이브리드를 사용자 플로우 단위로 순수 React Native 재구현',
         link: `${WORK}/doldeuls-forest/#webview-하이브리드는-사용성의-천장이-낮았다`,
         problem: 'WebView 하이브리드의 낮은 사용성 한계와, 계약처럼 굳어 바꾸기 어려운 브릿지',
         action: '화면을 옮기는 대신 사용자 플로우 단위로 다시 설계해 재구현하고, 구버전 앱은 업데이트 안내 페이지로 보호',
-        result: '브릿지 코드를 걷어낸 2.0.0 출시. 업데이트하지 않은 사용자도 깨진 화면 대신 안내를 보도록 보호',
+        result: '브릿지 코드 913 LOC를 걷어낸 2.0.0 출시. 업데이트하지 않은 사용자도 깨진 화면 대신 안내를 보도록 보호',
       },
       {
         title: '민감한 말을 받는 AI 대화의 개인정보·위기 대응 설계',
@@ -242,8 +249,11 @@ export const personal: CareerProject[] = [
         result: '이미지 텍스처 148.7MB → 88.4MB, 전환 구간 프레임 38ms / 메모리 503 소멸, 같은 부하에서 JS 힙 최대 302MB → 28MB',
       },
     ],
-    others: ['Cloudflare Workers 기반 GraphQL 백엔드·실시간 구독, 어드민 콘솔, 3개 언어 랜딩 페이지, 스토어 배포 파이프라인 구성'],
-    techs: 'React Native, Expo, TypeScript, Relay, Reanimated, Zustand, Cloudflare Workers, Hono, GraphQL(Pothos), Drizzle, D1, Durable Objects, Gemini',
+    others: [
+      '홈 화면 위젯(iOS SwiftUI · Android AppWidget)을 로컬 Expo 모듈로 구현, 서버가 검증하는 인앱 이용권 결제(RevenueCat)',
+      'Cloudflare Workers 기반 GraphQL 백엔드, 어드민 콘솔, 3개 언어 랜딩 페이지, 스토어 배포 파이프라인 구성',
+    ],
+    techs: 'React Native, Expo, TypeScript, Relay, Reanimated, Zustand, Swift·Kotlin(Expo Modules), Cloudflare Workers, Hono, GraphQL(Pothos), Drizzle, D1, Durable Objects, Gemini, RevenueCat',
     link: { label: '포트폴리오', url: `${WORK}/doldeuls-forest/` },
   },
 ];

@@ -50,12 +50,12 @@ export const Works: Work[] = [
     id: 'doldeuls-forest',
     title: '돌숲',
     icon: '/assets/logos/forest-of-stones.webp',
-    tldr: '혼잣말에 AI 돌이 대답하고 고민은 돌탑으로 쌓는 익명 위로 앱을 기획부터 출시·운영까지 혼자 맡았고, 순수 React Native 재구현과 AI 대화의 위기 대응·개인정보 설계까지 했습니다.',
+    tldr: '익명 위로 앱으로 출시한 뒤 3.0.0에서 소원 돌탑 앱으로 방향을 바꾼 서비스를 기획부터 운영까지 혼자 맡았고, 운영 중 단계 공개·순수 React Native 재구현·AI 대화의 위기 대응까지 설계했습니다.',
     category: 'side-project',
-    description: `아무에게도 말하기 싫은 이야기를 내려놓는 익명 위로 앱입니다.
-숲의 나무 밑둥에 앉아 혼잣말을 하면 돌이 대답하고(AI), 사람에게 하고 싶은 이야기는 돌에 적어 돌탑으로 쌓으면 다른 사람이 조약돌로 위로를 얹어 줍니다.
-2026년 3월 정식 출시한 뒤, 2.0.0에서 순수 React Native 앱으로 전면 재구현하고, 2.1.0에서 영어·일본어를, 2.2.0에서 AI 돌과의 대화를 더했습니다.`,
-    techs: ['React Native', 'Expo', 'Expo Router', 'TypeScript', 'Relay', 'Reanimated', 'Zustand', 'i18next', 'Cloudflare Workers', 'Hono', 'GraphQL', 'Pothos', 'Drizzle', 'Cloudflare D1', 'Durable Objects', 'Cloudflare AI Gateway', 'Gemini', 'React', 'TanStack Router', 'Tailwind CSS', 'Astro', 'Turborepo', 'Bun'],
+    description: `이루고 싶은 소원을 한 문장으로 적고, 그 소원을 위해 한 일마다 돌을 하나씩 쌓는 앱입니다.
+할 일 체크·손글씨·명상이 돌이 되고, 홈 화면 위젯으로 오늘 할 일을 보며, 막힐 때는 AI 돌에게 소원과 할 일을 같이 정해 달라고 할 수 있습니다.
+2026년 3월 익명 위로 앱으로 출시해 2.0.0 순수 React Native 재구현, 2.2.0 AI 돌과의 대화를 거쳐, 3.0.0(2026년 12월)에서 소원 돌탑 앱으로 방향을 바꿨습니다.`,
+    techs: ['React Native', 'Expo', 'Expo Router', 'TypeScript', 'Relay', 'Reanimated', 'Zustand', 'i18next', 'Swift', 'Kotlin', 'Cloudflare Workers', 'Hono', 'GraphQL', 'Pothos', 'Drizzle', 'Cloudflare D1', 'Durable Objects', 'Cloudflare AI Gateway', 'Gemini', 'RevenueCat', 'React', 'TanStack Router', 'Tailwind CSS', 'Astro', 'Turborepo', 'Bun'],
     links: [
       { label: '돌숲', url: 'https://forest.seonhamlabs.com' },
       { label: 'App Store', url: 'https://apps.apple.com/app/id6759519062' },

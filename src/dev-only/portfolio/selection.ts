@@ -23,7 +23,8 @@ export const picks: PortfolioPick[] = [
   { work: 'marketbom-pro', chapter: 'macaron-front', case: 1 },
   { work: 'marketbom-pro', chapter: 'vendor-app', case: 1 },
   { work: 'hybrid-app-framework', case: 1 },
-  { work: 'doldeuls-forest', case: 2 },
+  { work: 'doldeuls-forest', case: 1 },
+  { work: 'doldeuls-forest', case: 3 },
   { work: 'doldeuls-forest', case: 4 },
 ];
 
