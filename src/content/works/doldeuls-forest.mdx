@@ -35,7 +35,7 @@ briefs:
   - case: 5
     problem: '출시 때부터 API 요청의 약 0.4%가 503(exceededCpu)으로 실패'
     decision: '클라이언트 공유 뒤 생긴 hung까지 추적해 Prisma를 Drizzle로 전환'
-    result: '메모리 503 소멸, 같은 부하에서 JS 힙 최대 302MB → 28MB'
+    result: '메모리 503 소멸, 클라이언트를 공유하지 않아도 JS 힙 28MB 이하(로컬)인 Drizzle로 전환'
     tags: [observability, release-ops]
 ---
 
@@ -259,7 +259,7 @@ Prisma로는 **매번 만들면 메모리, 공유하면 hung**이라는 양자�
 - WebView 하이브리드 → 순수 네이티브 전면 재구현 (브릿지 913 LOC 제거)
 - AI 돌과의 대화 — ko·en·ja 위기 시나리오 감지 30/30, 대화 원문은 종료 즉시 삭제
 - Android 애니메이션 끊김 해결 — 이미지 텍스처 148.7MB → 88.4MB, 전환 구간 프레임 150ms → 38ms
-- 서버 503 추적 — 메모리 503 소멸, 첫 수정의 부작용(hung 2.6%)까지 확인해 Prisma → Drizzle 전환, JS 힙 최대 302MB → 28MB (로컬 측정)
+- 서버 503 추적 — 메모리 503 소멸, 첫 수정의 부작용(hung 2.6%)까지 확인해 Prisma → Drizzle 전환 (요청마다 만들어도 JS 힙 최대 28MB, 로컬 측정)
 - UI·서버 문구·AI 대답·법률 문서까지 한국어·영어·일본어 3개 언어 대응
 
 ## 관련 링크

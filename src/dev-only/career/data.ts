@@ -246,7 +246,7 @@ export const personal: CareerProject[] = [
         link: `${WORK}/doldeuls-forest/#android에서만-모든-프레임이-150ms씩-걸렸다`,
         problem: 'Android에서만 모든 애니메이션 프레임이 150ms씩 걸림 / 출시 때부터 API 요청 약 0.4%가 503(exceededCpu)',
         action: '실기기 측정으로 GPU 텍스처 한도 초과를 찾아 SVG 텍스처 해상도 조정 / 메모리 측정으로 요청마다 만들던 ORM 클라이언트를 원인으로 특정해 공유로 바꾸고, 그 뒤 새로 생긴 hung(약 2.6%)까지 추적해 ORM을 Prisma에서 Drizzle로 전환',
-        result: '이미지 텍스처 148.7MB → 88.4MB, 전환 구간 프레임 38ms / 메모리 503 소멸, 같은 부하에서 JS 힙 최대 302MB → 28MB',
+        result: '이미지 텍스처 148.7MB → 88.4MB, 전환 구간 프레임 38ms / 메모리 503 소멸, 클라이언트를 공유하지 않아도 JS 힙 28MB 이하(로컬)인 Drizzle로 전환',
       },
     ],
     others: [
